@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNPay সেটআপ গাইড ও ডাউনলোড পোর্টাল (SETUPNow)</title>
+  <meta name="description" content="নিজের Cloudflare অ্যাকাউন্টে সম্পূর্ণ ফ্রিতে bKash ও Nagad SMS পেমেন্ট গেটওয়ে (BNPay) সেটআপ, ডিপ্লয়, Android অ্যাপ ও ওয়েবসাইট ইন্টিগ্রেশনের পূর্ণাঙ্গ বাংলা গাইড।" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-logo">BN</span>
+        <span>BNPay</span>
+        <span class="brand-tag">SETUPNow</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="#checklist" class="btn btn-secondary btn-sm hide-mobile">চেকলিস্ট</a>
+        <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+          ⬇ ZIP ডাউনলোড
+        </a>
+        <button type="button" class="menu-btn" id="menuToggle" aria-label="মেনু খুলুন">☰ সূচিপত্র</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <!-- Sidebar TOC -->
+    <aside class="sidebar" id="sidebarNav" aria-label="সূচিপত্র">
+      <p class="sidebar-title">সূচিপত্র</p>
+      <ul class="toc">
+        <li><a href="#overview"><span class="toc-num">01</span> BNPay কী ও কীভাবে কাজ করে</a></li>
+        <li><a href="#structure"><span class="toc-num">02</span> প্রজেক্টের ফোল্ডার পরিচিতি</a></li>
+        <li><a href="#prerequisites"><span class="toc-num">03</span> শুরু করার আগে যা লাগবে</a></li>
+        <li><a href="#checklist"><span class="toc-num">04</span> আপনার সেটআপ চেকলিস্ট</a></li>
+        <li><a href="#step-repo"><span class="toc-num">05</span> ধাপ ১: ZIP ও GitHub রিপো</a></li>
+        <li><a href="#step-cf"><span class="toc-num">06</span> ধাপ ২: Cloudflare টোকেন ও ID</a></li>
+        <li><a href="#step-deploy"><span class="toc-num">07</span> ধাপ ৩: অটো ডিপ্লয় (Worker+D1)</a></li>
+        <li><a href="#step-manual"><span class="toc-num">08</span> ধাপ ৪: ম্যানুয়াল ডিপ্লয় (ঐচ্ছিক)</a></li>
+        <li><a href="#step-apk"><span class="toc-num">09</span> ধাপ ৫: Android APK ও ২৪/৭ সেটআপ</a></li>
+        <li><a href="#step-admin"><span class="toc-num">10</span> ধাপ ৬: অ্যাডমিন ও 2FA নিরাপত্তা</a></li>
+        <li><a href="#step-projects"><span class="toc-num">11</span> ধাপ ৭: প্রজেক্ট ম্যানেজার ও অফলাইন কী</a></li>
+        <li><a href="#step-api"><span class="toc-num">12</span> ধাপ ৮: ওয়েবসাইট API ও Webhook</a></li>
+        <li><a href="#step-template"><span class="toc-num">13</span> ধাপ ৯: রেডিমেড শপ টেমপ্লেট</a></li>
+        <li><a href="#security"><span class="toc-num">14</span> নিরাপত্তা ও ভুয়া SMS প্রতিরোধ</a></li>
+        <li><a href="#faq"><span class="toc-num">15</span> সাধারণ সমস্যা ও সমাধান</a></li>
+      </ul>
+      <div class="sidebar-zip">
+        <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%;">
+          ⬇ সম্পূর্ণ প্রজেক্ট ZIP
+        </a>
+        <div class="sidebar-meta">BNPay-main.1.zip · GitHub Release V1</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-badges">
+          <span class="pill pill-emerald">সম্পূর্ণ ফ্রি Cloudflare হোস্টিং</span>
+          <span class="pill pill-bkash">bKash SMS ভেরিফাই</span>
+          <span class="pill pill-nagad">Nagad SMS ভেরিফাই</span>
+          <span class="pill">Admin-only 2FA</span>
+          <span class="pill">Android 24/7 App</span>
+        </div>
+        <h1>শূন্য থেকে নিজের BNPay পেমেন্ট গেটওয়ে চালু করুন — সম্পূর্ণ বাংলা গাইড</h1>
+        <p class="lead">
+          একজন একদম নতুন মানুষও যাতে নিজে নিজে <strong>ZIP ডাউনলোড</strong> করে নিজের <strong>Cloudflare</strong> অ্যাকাউন্টে হোস্ট করতে, <strong>Android ফরোয়ার্ডার অ্যাপ</strong> যুক্ত করতে এবং নিজের <strong>যেকোনো ওয়েবসাইটে</strong> বিকাশ ও নগদ পেমেন্ট নিতে পারেন—তার প্রতিটি ধাপ এখানে সহজ বাংলায় সাজানো আছে।
+        </p>
+        <div class="hero-cta">
+          <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener" class="btn btn-primary">
+            ⬇ সম্পূর্ণ প্রজেক্ট ডাউনলোড করুন (ZIP)
+          </a>
+          <a href="#step-repo" class="btn btn-secondary">
+            ধাপে ধাপে সেটআপ শুরু করুন →
+          </a>
+        </div>
+        <div class="zip-info">
+          <span>ফাইল: <strong>BNPay-main.1.zip</strong></span>
+          <span>উৎস: <strong>GitHub Release (V1)</strong></span>
+          <span>হোস্টিং: <strong>GitHub Pages</strong></span>
+          <span>গোপন কী/পাসওয়ার্ড: <strong>সম্পূর্ণ মুক্ত ও নিরাপদ</strong></span>
+        </div>
+      </section>
+
+      <!-- Quick Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">মাসিক সার্ভার খরচ</div>
+          <div class="stat-value" style="color:var(--emerald);">৳০ (ফ্রি টিয়ার)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">সেটআপ সময়</div>
+          <div class="stat-value">~১৫ মিনিট</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">পেমেন্ট মাধ্যম</div>
+          <div class="stat-value">bKash ও Nagad</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">নিরাপত্তা স্তর</div>
+          <div class="stat-value">HMAC + 2FA + AES</div>
+        </div>
+      </div>
+
+      <!-- 01 Overview -->
+      <section class="doc-section" id="overview">
+        <span class="section-eyebrow">01 · OVERVIEW</span>
+        <h2>BNPay কী এবং কীভাবে কাজ করে?</h2>
+        <p>
+          <strong>BNPay</strong> হলো একটি সেলফ-হোস্টেড (সম্পূর্ণ আপনার নিয়ন্ত্রণে থাকা) বিকাশ ও নগদ SMS পেমেন্ট গেটওয়ে। কোনো তৃতীয় পক্ষের কমিশন বা মাসিক চার্জ ছাড়াই আপনি নিজের <strong>Cloudflare</strong> অ্যাকাউন্টে এটি চালাতে পারবেন এবং একটিই Android ফোন দিয়ে আপনার সব ওয়েবসাইটের পেমেন্ট স্বয়ংক্রিয়ভাবে যাচাই করতে পারবেন।
+        </p>
+
+        <div class="flow" aria-label="পেমেন্ট প্রবাহ ডায়াগ্রাম">
+          <div class="flow-node">
+            <div class="flow-icon">🛒</div>
+            <div class="flow-title">১. কাস্টমার অর্ডার</div>
+            <div class="flow-sub">ওয়েবসাইটে "কিনুন" বাটনে ক্লিক করে</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-icon">☁️</div>
+            <div class="flow-title">২. BNPay সার্ভার</div>
+            <div class="flow-sub">Cloudflare Worker নিরাপদ পেমেন্ট লিংক দেয়</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-icon">💸</div>
+            <div class="flow-title">৩. Send Money</div>
+            <div class="flow-sub">কাস্টমার bKash/Nagad-এ টাকা পাঠিয়ে TrxID দেয়</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-icon">📱</div>
+            <div class="flow-title">৪. Android অ্যাপ</div>
+            <div class="flow-sub">আসল SMS পড়ে HMAC সাইনসহ সার্ভারে পাঠায়</div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-icon">✅</div>
+            <div class="flow-title">৫. অটো-ভেরিফাই</div>
+            <div class="flow-sub">TrxID+টাকা মিললেই Webhook পাঠিয়ে PAID করে</div>
+          </div>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>সবচেয়ে বড় সুবিধা</strong>
+          এখানে কখনোই আপনার বিকাশ বা নগদের <strong>PIN, OTP বা পাসওয়ার্ড</strong> চাওয়া হয় না। অ্যাপ শুধু ইনকামিং পেমেন্ট SMS পড়ে নিরাপদভাবে আপনার নিজের Cloudflare সার্ভারে পাঠায়।
+        </div>
+      </section>
+
+      <!-- 02 Folder Structure -->
+      <section class="doc-section" id="structure">
+        <span class="section-eyebrow">02 · STRUCTURE</span>
+        <h2>প্রজেক্টের ভেতরে কোন ফোল্ডারে কী আছে?</h2>
+        <p>
+          <code>BNPay-main.1.zip</code> আনজিপ করলে নিচের ফোল্ডারগুলো দেখতে পাবেন। প্রতিটি অংশ আলাদা ও গোছানো:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ফোল্ডার / ফাইল</th>
+                <th>কাজ কী?</th>
+                <th>প্রযুক্তি</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>worker/</code></td>
+                <td>মূল ব্যাকএন্ড API সার্ভার, D1 ডাটাবেস মাইগ্রেশন (<code>0001_init.sql</code>, <code>0002_features.sql</code>), পেমেন্ট ম্যাচিং, Admin API, Webhook ও ক্রন জব।</td>
+                <td>Cloudflare Workers, Hono, TypeScript, D1</td>
+              </tr>
+              <tr>
+                <td><code>web/</code></td>
+                <td>কাস্টমারের জন্য সুন্দর পেমেন্ট পেজ (<code>/pay/:id</code>) এবং ব্রাউজারভিত্তিক অ্যাডমিন প্যানেল (<code>/admin</code>)।</td>
+                <td>React, Vite, Tailwind CSS</td>
+              </tr>
+              <tr>
+                <td><code>app/</code></td>
+                <td>একই Android অ্যাপে (<code>com.bnpay.gateway</code>) ২৪/৭ SMS ফরোয়ার্ডার + বিল্ট-ইন অ্যাডমিন প্যানেল + অফলাইন এনক্রিপ্টেড কী ভল্ট।</td>
+                <td>Kotlin, Jetpack Compose, Room, Keystore</td>
+              </tr>
+              <tr>
+                <td><code>templates/shop-worker/</code></td>
+                <td>যেকোনো ওয়েবসাইট বা ডিজিটাল শপে ফ্রিতে পেমেন্ট বাটন ও Webhook রিসিভার চালানোর রেডিমেড Cloudflare Worker টেমপ্লেট।</td>
+                <td>Cloudflare Workers, JS, HTML</td>
+              </tr>
+              <tr>
+                <td><code>.github/workflows/</code></td>
+                <td>অটোমেটিক Cloudflare ডিপ্লয় (<code>deploy-cloudflare.yml</code>), সাইনড APK বিল্ড (<code>build-apk.yml</code>) ও API টেস্ট (<code>test-api.yml</code>)।</td>
+                <td>GitHub Actions</td>
+              </tr>
+              <tr>
+                <td><code>docs/</code></td>
+                <td>অতিরিক্ত বাংলা সেটআপ ও API রেফারেন্স ডকুমেন্ট (<code>SETUP_BN.md</code>, <code>API.md</code>)।</td>
+                <td>Markdown</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 Prerequisites -->
+      <section class="doc-section" id="prerequisites">
+        <span class="section-eyebrow">03 · PREREQUISITES</span>
+        <h2>শুরু করার আগে যা যা লাগবে</h2>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h4>১. Cloudflare অ্যাকাউন্ট (ফ্রি)</h4>
+            <p><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a> থেকে বিনামূল্যে অ্যাকাউন্ট খুলুন। ক্রেডিট কার্ড লাগে না।</p>
+          </div>
+          <div class="mini-card">
+            <h4>২. GitHub অ্যাকাউন্ট (ফ্রি)</h4>
+            <p><a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> অ্যাকাউন্ট থাকলেই মোবাইল থেকেও অটোমেটিক ডিপ্লয় ও APK তৈরি হবে।</p>
+          </div>
+          <div class="mini-card">
+            <h4>৩. Android ফোন ও SIM</h4>
+            <p>যে ফোনে আপনার bKash বা Nagad (Personal / Merchant / Agent) নম্বরটির SIM আছে ও পেমেন্ট SMS আসে।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 Interactive Checklist -->
+      <section class="doc-section" id="checklist">
+        <span class="section-eyebrow">04 · CHECKLIST</span>
+        <h2>আপনার সেটআপ চেকলিস্ট (অগ্রগতি সেভ থাকবে)</h2>
+        <div class="check-progress-row">
+          <span id="checkProgressText">0 / 9 ধাপ সম্পন্ন (0%)</span>
+          <button type="button" id="resetChecklist" class="copy-inline">রিসেট</button>
+        </div>
+        <div class="check-track"><div class="check-fill" id="checkProgressFill"></div></div>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox" data-check-id="c1" /><span><strong>BNPay-main.1.zip</strong> ডাউনলোড ও আনজিপ করেছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c2" /><span>GitHub-এ একটি <strong>Private</strong> রিপোজিটরি খুলে ফাইলগুলো আপলোড করেছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c3" /><span>Cloudflare থেকে <strong>API Token</strong> ও <strong>Account ID</strong> নিয়েছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c4" /><span>GitHub Secrets-এ ৪টি কী দিয়ে <strong>Deploy BNPay to Cloudflare</strong> চালিয়েছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c5" /><span><strong>Build &amp; Release BNPay APK</strong> চালিয়ে APK ও keystore ডাউনলোড করেছি এবং keystore artifact মুছে দিয়েছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c6" /><span>অ্যাডমিন প্যানেলে লগইন করে <strong>2FA চালু</strong> ও রিকভারি কোড সেভ করেছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c7" /><span>সেটিংসে নিজের <strong>bKash/Nagad নম্বর</strong> ও ধরন বসিয়েছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c8" /><span>ফোনে <strong>SMS ফরোয়ার্ডার</strong> যুক্ত করে ২৪/৭ ও ব্যাটারি পারমিশন দিয়েছি</span></label>
+          <label class="check-item"><input type="checkbox" data-check-id="c9" /><span>প্রজেক্ট তৈরি করে নিজের ওয়েবসাইটে <strong>API / শপ টেমপ্লেট</strong> যুক্ত ও টেস্ট করেছি</span></label>
+        </div>
+      </section>
+
+      <!-- 05 Step 1 Repo -->
+      <section class="doc-section" id="step-repo">
+        <span class="section-eyebrow">05 · STEP 1</span>
+        <h2>ধাপ ১: সম্পূর্ণ ZIP ডাউনলোড ও GitHub Private রিপো তৈরি</h2>
+        <div class="step-row">
+          <div class="step-dot">1</div>
+          <div>
+            <strong>প্রজেক্ট ডাউনলোড করুন:</strong> <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener"><code>BNPay-main.1.zip</code> ডাউনলোড করে</a> আপনার ফোন বা কম্পিউটারে আনজিপ (Extract) করুন। (কোনো <code>.env</code>, পাসওয়ার্ড বা প্রাইভেট কী এতে নেই।)
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-dot">2</div>
+          <div>
+            <strong>নতুন Private রিপোজিটরি খুলুন:</strong> GitHub-এ গিয়ে <code>New repository</code> ক্লিক করুন → নাম দিন যেমন <code>BNPay</code> → অবশ্যই <strong>Private</strong> সিলেক্ট করুন → <code>Create repository</code>।
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-dot">3</div>
+          <div>
+            <strong>সব ফাইল আপলোড করুন:</strong> আনজিপ করা ফোল্ডারের ভেতরের সব ফাইল ও ফোল্ডার (বিশেষ করে <code>.github/</code>, <code>worker/</code>, <code>web/</code>, <code>app/</code>, <code>templates/</code>) রিপোতে পুশ/আপলোড করুন।
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>টার্মিনাল / Git দিয়ে আপলোড (ঐচ্ছিক)</span><button type="button" class="copy-btn">কপি</button></div>
+          <pre>git init
+git add .
+git commit -m "Initial BNPay setup"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/BNPay.git
+git push -u origin main</pre>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>গুরুত্বপূর্ণ!</strong>
+          মোবাইলে ব্রাউজার দিয়ে ফাইল আপলোড করলে অনেক সময় লুকানো <code>.github/</code> ফোল্ডার বাদ পড়ে যায়। নিশ্চিত হয়ে নিন যে রিপোর মূল পাতায় <code>.github/workflows/deploy-cloudflare.yml</code> এবং <code>build-apk.yml</code> ফাইল দুটি আছে।
+        </div>
+      </section>
+
+      <!-- 06 Step 2 Cloudflare -->
+      <section class="doc-section" id="step-cf">
+        <span class="section-eyebrow">06 · STEP 2</span>
+        <h2>ধাপ ২: Cloudflare API Token ও Account ID সংগ্রহ</h2>
+        <ol>
+          <li><a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare Dashboard</a>-এ লগইন করুন।</li>
+          <li><strong>Account ID:</strong> বাম মেনু থেকে <strong>Workers &amp; Pages</strong>-এ যান → ডান পাশে <strong>Account ID</strong> দেখতে পাবেন, সেটি কপি করে রাখুন।</li>
+          <li><strong>API Token:</strong> উপরের ডান কোণে প্রোফাইল আইকন → <strong>My Profile → API Tokens → Create Token</strong>।</li>
+          <li><strong>Edit Cloudflare Workers</strong> টেমপ্লেট সিলেক্ট করুন অথবা <strong>Custom Token</strong> বানিয়ে নিচের পারমিশন দিন:
+            <ul>
+              <li><code>Account → Workers Scripts → Edit</code></li>
+              <li><code>Account → D1 → Edit</code></li>
+              <li><code>Account → Account Settings → Read</code></li>
+              <li><code>User → User Details → Read</code></li>
+            </ul>
+          </li>
+          <li><strong>Continue to summary → Create Token</strong> চেপে তৈরি হওয়া টোকেনটি কপি করে নিরাপদ স্থানে রাখুন (এটি শুধু একবার দেখায়)।</li>
+        </ol>
+      </section>
+
+      <!-- 07 Step 3 Auto Deploy -->
+      <section class="doc-section" id="step-deploy">
+        <span class="section-eyebrow">07 · STEP 3</span>
+        <h2>ধাপ ৩: GitHub Secrets দিয়ে অটোমেটিক Cloudflare ডিপ্লয়</h2>
+        <p>
+          কোনো কোডিং বা কমান্ড ছাড়াই আপনার <strong>Cloudflare Worker + D1 ডাটাবেস + পেমেন্ট পেজ + অ্যাডমিন প্যানেল</strong> এক ক্লিকেই ডিপ্লয় হবে!
+        </p>
+        <p>আপনার GitHub রিপোতে যান: <strong>Settings → Secrets and variables → Actions → New repository secret</strong> এবং নিচের ৪টি Secret যুক্ত করুন:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Secret-এর নাম (হুবহু দিন)</th>
+                <th>ভিতরে কী বসাবেন</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>CLOUDFLARE_API_TOKEN</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_API_TOKEN">কপি</button></td>
+                <td>ধাপ ২-এ তৈরি করা Cloudflare API Token।</td>
+              </tr>
+              <tr>
+                <td><code>CLOUDFLARE_ACCOUNT_ID</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_ACCOUNT_ID">কপি</button></td>
+                <td>ধাপ ২-এ কপি করা Cloudflare Account ID।</td>
+              </tr>
+              <tr>
+                <td><code>ADMIN_PASSWORD</code> <button type="button" class="copy-inline" data-copy="ADMIN_PASSWORD">কপি</button></td>
+                <td>অ্যাডমিন প্যানেলে লগইন করার জন্য নিজের একটি শক্তিশালী পাসওয়ার্ড।</td>
+              </tr>
+              <tr>
+                <td><code>SESSION_SECRET</code> <button type="button" class="copy-inline" data-copy="SESSION_SECRET">কপি</button></td>
+                <td>কমপক্ষে ৩২ অক্ষরের একটি এলোমেলো (random) গোপন স্ট্রিং।</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>ঐচ্ছিক variable: চাইলে <strong>Variables</strong> ট্যাবে <code>D1_DATABASE_NAME</code> দিতে পারেন (না দিলে স্বয়ংক্রিয়ভাবে <code>bnpay-db</code> তৈরি হবে)।</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>শক্তিশালী SESSION_SECRET জেনারেট করার কমান্ড (ঐচ্ছিক)</span><button type="button" class="copy-btn">কপি</button></div>
+          <pre>openssl rand -hex 32</pre>
+        </div>
+
+        <h3>ডিপ্লয় চালানোর নিয়ম</h3>
+        <ol>
+          <li>GitHub রিপোর <strong>Actions</strong> ট্যাবে যান।</li>
+          <li>বাম পাশ থেকে <strong>Deploy BNPay to Cloudflare</strong> সিলেক্ট করুন।</li>
+          <li><strong>Run workflow → Run workflow</strong> বাটনে ক্লিক করুন।</li>
+          <li>প্রায় ১–২ মিনিটে workflow নিজে থেকেই:
+            <ul>
+              <li><code>web/</code> বিল্ড করবে,</li>
+              <li><code>worker/</code> TypeScript চেক ও ইউনিট টেস্ট চালাবে,</li>
+              <li>D1 ডাটাবেস খুঁজে না পেলে নিজেই তৈরি করবে ও সব মাইগ্রেশন (<code>0001_init.sql</code>, <code>0002_features.sql</code>) প্রয়োগ করবে,</li>
+              <li>Worker + Web ডিপ্লয় করে <code>ADMIN_PASSWORD</code> ও <code>SESSION_SECRET</code> সিঙ্ক করবে।</li>
+            </ul>
+          </li>
+          <li>কাজ শেষ হলে Summary পেজে আপনার সার্ভার URL দেখাবে, যেমন: <code>https://bnpay-gateway.YOUR-NAME.workers.dev</code>।</li>
+          <li>চেক করতে ব্রাউজারে <code>https://YOUR-URL/health</code> খুলুন — <code>{"ok":true,"app":"BNPay"}</code> দেখালেই সব পারফেক্ট!</li>
+        </ol>
+      </section>
+
+      <!-- 08 Step 4 Manual Deploy -->
+      <section class="doc-section" id="step-manual">
+        <span class="section-eyebrow">08 · STEP 4 (OPTIONAL)</span>
+        <h2>ধাপ ৪: কম্পিউটার থেকে ম্যানুয়াল ডিপ্লয় (Wrangler CLI — ঐচ্ছিক)</h2>
+        <p>যদি GitHub Actions ব্যবহার না করে নিজের পিসি থেকে সরাসরি ডিপ্লয় করতে চান, তবে Node.js 20+ ইনস্টল করে নিচের কমান্ডগুলো চালান:</p>
+        <div class="code-block">
+          <div class="code-header"><span>Terminal (BNPay রুট ফোল্ডার থেকে)</span><button type="button" class="copy-btn">কপি</button></div>
+          <pre># ১. Web বিল্ড করুন
+cd web && npm install && npm run build && cd ..
+
+# ২. Worker ডিপেন্ডেন্সি ও Cloudflare লগইন
+cd worker && npm install
+npx wrangler login
+
+# ৩. D1 ডাটাবেস তৈরি করুন (প্রাপ্ত database_id টি worker/wrangler.toml-এ বসান)
+npx wrangler d1 create bnpay-db
+
+# ৪. ডাটাবেস টেবিল তৈরি (migrations)
+npx wrangler d1 migrations apply bnpay-db --remote
+
+# ৫. Worker ডিপ্লয় করুন
+npx wrangler deploy
+
+# ৬. গোপন সিক্রেট সেট করুন
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put SESSION_SECRET</pre>
+        </div>
+      </section>
+
+      <!-- 09 Step 5 Android APK -->
+      <section class="doc-section" id="step-apk">
+        <span class="section-eyebrow">09 · STEP 5</span>
+        <h2>ধাপ ৫: Android APK তৈরি, Keystore সুরক্ষা ও ২৪/৭ SMS ফরোয়ার্ডার</h2>
+        <p>আপনার GitHub রিপোতে থাকা <code>.github/workflows/build-apk.yml</code> স্বয়ংক্রিয়ভাবে ইউনিট টেস্ট চালিয়ে একটি <strong>Signed Release APK</strong> তৈরি করে দেয়:</p>
+
+        <h3>প্রথমবার APK তৈরি (অটো Keystore)</h3>
+        <ol>
+          <li>GitHub রিপোর <strong>Actions → Build &amp; Release BNPay APK → Run workflow</strong> ক্লিক করুন।</li>
+          <li>বিল্ড শেষ হলে <strong>Artifacts</strong> অংশ থেকে দুটি ফাইল ডাউনলোড করুন:
+            <ul>
+              <li><code>bnpay-release-apk</code> — এটি আপনার ফোনে ইনস্টল করার APK।</li>
+              <li><code>bnpay-signing-key-DELETE-AFTER-DOWNLOAD</code> — এর ভেতরে <code>my-upload-key.jks</code> ও <code>SECRETS_TO_ADD.txt</code> থাকবে।</li>
+            </ul>
+          </li>
+          <li><code>SECRETS_TO_ADD.txt</code> থেকে মানগুলো নিয়ে GitHub-এ (<strong>Settings → Secrets and variables → Actions</strong>) এই ৩টি Secret বসান:
+            <ul>
+              <li><code>KEYSTORE_BASE64</code> <button type="button" class="copy-inline" data-copy="KEYSTORE_BASE64">কপি</button> — <code>KEYSTORE_BASE64.txt</code> ফাইলের পুরো এক লাইন</li>
+              <li><code>STORE_PASSWORD</code> <button type="button" class="copy-inline" data-copy="STORE_PASSWORD">কপি</button></li>
+              <li><code>KEY_PASSWORD</code> <button type="button" class="copy-inline" data-copy="KEY_PASSWORD">কপি</button></li>
+            </ul>
+            <small style="color:var(--muted);">Alias হিসেবে আগে থেকেই <code>upload</code> সেট করা আছে। এরপর যতবার নতুন আপডেট বিল্ড করবেন, একই Keystore ব্যবহার হওয়ায় ফোনের ডেটা না মুছেই আপডেট ইনস্টল হবে!</small>
+          </li>
+        </ol>
+
+        <div class="callout callout-danger">
+          <strong>নিরাপত্তা সতর্কতা!</strong>
+          <code>bnpay-signing-key-DELETE-AFTER-DOWNLOAD</code> ডাউনলোড করে নিজের কাছে নিরাপদ ব্যাকআপ রাখুন এবং <strong>সাথে সাথে GitHub Actions Artifact থেকে ডিলিট করে দিন</strong>।
+        </div>
+
+        <h3>ফোনে ইনস্টল ও ২৪/৭ চালানোর সেটআপ</h3>
+        <ol>
+          <li>APK ইনস্টল করে <strong>BNPay</strong> অ্যাপ খুলুন।</li>
+          <li><strong>অ্যাডমিন</strong> ট্যাবে গিয়ে আপনার Cloudflare Worker URL ও <code>ADMIN_PASSWORD</code> দিয়ে লগইন করুন।</li>
+          <li><strong>ডিভাইস</strong> ট্যাবে গিয়ে একটি ফোনের নাম লিখে (যেমন: <code>Merchant SIM Phone</code>) ডিভাইস তৈরি করুন:
+            <ul>
+              <li><strong>একই ফোন হলে:</strong> <strong>"এই ফোনেই যুক্ত করুন (১-ট্যাপ)"</strong> বাটনে চাপ দিন — সাথে সাথে পেয়ার হয়ে যাবে!</li>
+              <li><strong>ভিন্ন ফোন হলে:</strong> অন্য ফোনে অ্যাপ খুলে <strong>ফরোয়ার্ডার</strong> ট্যাব থেকে QR কোড স্ক্যান করুন (বা Device ID/Key হাতে বসান)।</li>
+            </ul>
+          </li>
+          <li><strong>সেটআপ</strong> ট্যাবে গিয়ে নিচের সবগুলো পারমিশন সবুজ (✓) করে নিন:
+            <ul>
+              <li><strong>SMS রিসিভ ও রিড পারমিশন</strong> (bKash/Nagad SMS পড়ার জন্য)</li>
+              <li><strong>নোটিফিকেশন পারমিশন</strong> (২৪/৭ Foreground Service চালু রাখার জন্য)</li>
+              <li><strong>Battery Optimization বন্ধ (Unrestricted)</strong> — যাতে ফোন লক থাকলেও সার্ভিস বন্ধ না হয়</li>
+              <li><strong>Auto-Start / Background Activity চালু</strong> (Xiaomi/Realme/Vivo/Oppo ফোনে জরুরি)</li>
+            </ul>
+          </li>
+        </ol>
+        <p style="font-size:0.9rem;color:var(--muted);">
+          টিপস: ফোন রিস্টার্ট হলেও <code>BootReceiver</code>, <code>BNPayForegroundService</code> ও <code>HeartbeatWorker</code> স্বয়ংক্রিয়ভাবে ২৪/৭ চালু থাকবে। ইন্টারনেট না থাকলে SMS লোকাল Room Queue-তে জমা থাকবে এবং নেট এলেই আবার পাঠানো হবে।
+        </p>
+      </section>
+
+      <!-- 10 Step 6 Admin & 2FA -->
+      <section class="doc-section" id="step-admin">
+        <span class="section-eyebrow">10 · STEP 6</span>
+        <h2>ধাপ ৬: অ্যাডমিন প্যানেল, 2FA নিরাপত্তা ও মূল সেটিংস</h2>
+        <p>অ্যাডমিন প্যানেল দুইভাবেই ব্যবহার করা যায়: Android অ্যাপের <strong>অ্যাডমিন</strong> ট্যাব অথবা ব্রাউজারে <code>https://YOUR-URL/admin</code> খুলে।</p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>🛡️ Admin-only 2FA (সুপারিশকৃত)</h4>
+            <p>লগইন করার পর উপরের শিল্ড আইকনে (বা <strong>2FA সেটআপ</strong> বাটনে) গিয়ে Google Authenticator / Authy দিয়ে ৬ ডিজিট TOTP চালু করুন। ৮টি <strong>Recovery Code</strong> নিরাপদে সেভ রাখুন। <strong>নোট:</strong> 2FA শুধু অ্যাডমিন লগইনের জন্য—SMS ফরোয়ার্ডারে কোনো 2FA লাগে না।</p>
+          </div>
+          <div class="mini-card">
+            <h4>⚙️ মূল সেটিংস</h4>
+            <p><strong>সেটিংস ও API</strong> ট্যাবে ব্যবসার নাম, লোগো URL, <strong>bKash নম্বর</strong> (Personal / Merchant / Agent), <strong>Nagad নম্বর</strong> (Personal / Merchant / Agent) ও অর্ডারের মেয়াদ (মিনিট) সেভ করুন।</p>
+          </div>
+        </div>
+        <p style="margin-top:12px;">
+          এছাড়া <strong>পার্সার</strong> ট্যাবে বিকাশ/নগদের SMS Regex টেস্ট ও এডিট করতে পারবেন এবং <strong>লগ</strong> ট্যাবে প্রতিটি Webhook ডেলিভারি ও Admin Audit Log দেখতে পারবেন। ড্যাশবোর্ডের হিসাব <strong>বাংলাদেশ সময় (UTC+6)</strong> অনুযায়ী দেখায়।
+        </p>
+      </section>
+
+      <!-- 11 Step 7 Project Manager -->
+      <section class="doc-section" id="step-projects">
+        <span class="section-eyebrow">11 · STEP 7</span>
+        <h2>ধাপ ৭: প্রজেক্ট তৈরি, প্রজেক্ট ম্যানেজার ও অফলাইন কী ভল্ট</h2>
+        <p>একই BNPay সার্ভারে আপনি আপনার যত খুশি তত ওয়েবসাইট বা অ্যাপের জন্য আলাদা প্রজেক্ট তৈরি করতে পারবেন—প্রতিটির আলাদা নাম, লোগো, API Key ও পেমেন্ট মেথড থাকবে।</p>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>🎛️ bKash ও Nagad স্বাধীন নিয়ন্ত্রণ</h4>
+            <p>যেকোনো সময় একটি প্রজেক্টে <strong>bKash ও Nagad দুইটাই চালু</strong>, যেকোনো একটা চালু অথবা <strong>দুইটাই বন্ধ</strong> রাখতে পারবেন। এগুলোতে বা প্রজেক্ট চালু/বন্ধ করলে <strong>নতুন API Key তৈরি হবে না</strong>—আগেরটাই কাজ করবে।</p>
+          </div>
+          <div class="mini-card">
+            <h4>🔁 এডিটে স্বয়ংক্রিয় নতুন API Key</h4>
+            <p><strong>ম্যানেজ</strong> থেকে প্রজেক্টের নাম, ব্র্যান্ড নাম, লোগো URL, Webhook URL, ডোমেইন হোয়াইটলিস্ট বা Default Redirect URL পরিবর্তন করলে <strong>স্বয়ংক্রিয়ভাবে নতুন API Key তৈরি হবে</strong> এবং পুরোনোটি বন্ধ হয়ে যাবে। চাইলে ম্যানুয়ালিও <strong>Key বদল</strong> করতে পারবেন।</p>
+          </div>
+          <div class="mini-card">
+            <h4>🔐 অফলাইনে এনক্রিপ্টেড কী ভল্ট (Android অ্যাপ)</h4>
+            <p>সার্ভার নিরাপত্তার জন্য API Key ও Webhook Secret শুধু একবার দেখায়। কিন্তু আমাদের Android অ্যাপে তৈরি/আপডেট হওয়া প্রতিটি প্রজেক্টের Key ও Secret <strong>Android Keystore AES-256 এনক্রিপশনে</strong> প্রজেক্টের ভেতরেই অফলাইনে সেভ থাকে—পরে যেকোনো সময় <strong>API Key কপি / Webhook কপি</strong> বা <strong>ম্যানেজ</strong> থেকে চোখ আইকনে দেখে কপি করতে পারবেন। নতুন Key তৈরি করলে পুরোনোটার জায়গায় নতুনটি বসে যাবে।</p>
+          </div>
+          <div class="mini-card">
+            <h4>🗑️ ২ ধাপের স্থায়ী ডিলিট</h4>
+            <p><strong>ম্যানেজ → বিপজ্জনক জোন</strong> থেকে পুরোনো প্রজেক্ট ডিলিট করতে চাইলে প্রথমে সতর্কবার্তা আসবে এবং দ্বিতীয় ধাপে প্রজেক্টের নাম <strong>হুবহু টাইপ</strong> না করা পর্যন্ত ডিলিট বাটন আনলক হবে না। ডিলিট হলে অর্ডার ও ওয়েবহুক লগ মুছে যাবে তবে আসল SMS পেমেন্ট রেকর্ড নিরাপদ থাকবে।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 Step 8 Website API & Webhook -->
+      <section class="doc-section" id="step-api">
+        <span class="section-eyebrow">12 · STEP 8</span>
+        <h2>ধাপ ৮: নিজের ওয়েবসাইটে BNPay যুক্ত করা (API ও Webhook)</h2>
+        <p>যেকোনো ওয়েবসাইট (WordPress/Custom/Laravel/Node.js/Cloudflare Worker) থেকে নিচের দুটি API কল করেই পেমেন্ট নিতে পারবেন:</p>
+        <ul>
+          <li><code>POST https://YOUR-URL/api/v1/orders</code> — নতুন অর্ডার তৈরি করে <code>pay_url</code> দেয় (Bearer API Key দিয়ে)।</li>
+          <li><code>GET https://YOUR-URL/api/v1/orders/:id</code> — অর্ডারের বর্তমান অবস্থা (<code>pending</code>, <code>submitted</code>, <code>paid</code>, <code>review</code>, <code>expired</code>, <code>cancelled</code>) যাচাই করে।</li>
+        </ul>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab-group="api" data-tab-target="tab-curl">cURL (অর্ডার তৈরি)</button>
+          <button type="button" class="tab-btn" data-tab-group="api" data-tab-target="tab-worker">Cloudflare Worker (Webhook যাচাই)</button>
+          <button type="button" class="tab-btn" data-tab-group="api" data-tab-target="tab-php">PHP (অর্ডার + Webhook)</button>
+          <button type="button" class="tab-btn" data-tab-group="api" data-tab-target="tab-payload">Webhook Payload</button>
+        </div>
+
+        <div class="tab-panel active" data-tab-group="api" id="tab-curl">
+          <div class="code-block">
+            <div class="code-header"><span>POST /api/v1/orders</span><button type="button" class="copy-btn">কপি</button></div>
+            <pre>curl -X POST https://YOUR-BNPAY-URL/api/v1/orders \
+  -H "Authorization: Bearer bnp_live_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": "250.00",
+    "external_ref": "INV-1001",
+    "redirect_url": "https://yourshop.com/thank-you",
+    "metadata": { "user_id": "42", "plan": "pro" }
+  }'</pre>
+          </div>
+          <p style="font-size:0.9rem;color:var(--muted);">
+            রেসপন্সে <code>pay_url</code> (যেমন <code>https://YOUR-BNPAY-URL/pay/ord_xxx</code>) পাবেন—কাস্টমারকে সেই লিংকে পাঠিয়ে দিন। <code>redirect_url</code> ঐচ্ছিক; না দিলে প্রজেক্টের <strong>Default Redirect URL</strong> ব্যবহার হবে।
+          </p>
+        </div>
+
+        <div class="tab-panel" data-tab-group="api" id="tab-worker">
+          <div class="code-block">
+            <div class="code-header"><span>HMAC-SHA256 Webhook যাচাই (WebCrypto / Worker / Node 20+)</span><button type="button" class="copy-btn">কপি</button></div>
+            <pre>async function verifyBNPayWebhook(request, webhookSecret) {
+  const rawBody = await request.text();
+  const timestamp = request.headers.get('X-BNPay-Timestamp') || '';
+  const sigHeader = request.headers.get('X-BNPay-Signature') || '';
+  if (!timestamp || !sigHeader.startsWith('sha256=')) return null;
+
+  // Replay attack ঠেকাতে ৫ মিনিটের টাইম-উইন্ডো যাচাই
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (Math.abs(nowSec - Number(timestamp)) > 300) return null;
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(webhookSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(`${timestamp}\n${rawBody}`)
+  );
+  const expected = Array.from(new Uint8Array(mac))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  if (expected !== sigHeader.slice(7)) return null;
+  return JSON.parse(rawBody);
+}</pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-group="api" id="tab-php">
+          <div class="code-block">
+            <div class="code-header"><span>PHP Webhook Receiver (webhook.php)</span><button type="button" class="copy-btn">কপি</button></div>
+            <pre>&lt;?php
+$secret = getenv('BNPAY_WEBHOOK_SECRET');
+$raw = file_get_contents('php://input');
+$ts = $_SERVER['HTTP_X_BNPAY_TIMESTAMP'] ?? '';
+$sig = $_SERVER['HTTP_X_BNPAY_SIGNATURE'] ?? '';
+
+if (abs(time() - (int)$ts) > 300) { http_response_code(401); exit; }
+$expected = 'sha256=' . hash_hmac('sha256', $ts . "\n" . $raw, $secret);
+if (!hash_equals($expected, $sig)) { http_response_code(401); exit; }
+
+$event = json_decode($raw, true);
+if (($event['event'] ?? '') === 'order.paid') {
+    // $event['external_ref'], $event['amount_bdt'], $event['trx_id']
+    // আপনার ডাটাবেসে অর্ডারটি PAID হিসেবে আপডেট করুন (একই order_id দুবার নয়)
+}
+http_response_code(200);
+echo 'ok';</pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-group="api" id="tab-payload">
+          <div class="code-block">
+            <div class="code-header"><span>Webhook Headers ও JSON Body</span><button type="button" class="copy-btn">কপি</button></div>
+            <pre>// Headers:
+//   X-BNPay-Event: order.paid
+//   X-BNPay-Timestamp: 1735300000
+//   X-BNPay-Signature: sha256=&lt;hmac-sha256(secret, timestamp + "\n" + rawBody)&gt;
+
+{
+  "event": "order.paid",
+  "order_id": "ord_abc123",
+  "external_ref": "INV-1001",
+  "project_id": "prj_xyz789",
+  "amount_poisha": 25000,
+  "amount_bdt": "250.00",
+  "method": "bkash",
+  "trx_id": "BL82K9XY12",
+  "status": "paid",
+  "paid_at": 1735300000,
+  "metadata": { "user_id": "42", "plan": "pro" }
+}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>গুরুত্বপূর্ণ নিয়ম</strong>
+          কখনোই ব্রাউজার/Frontend JavaScript-এ <code>BNPAY_API_KEY</code> বা <code>BNPAY_WEBHOOK_SECRET</code> বসাবেন না। সবসময়ের জন্য আপনার সার্ভার বা Cloudflare Worker-এর Secret থেকে কল করবেন।
+        </div>
+      </section>
+
+      <!-- 13 Step 9 Ready Template -->
+      <section class="doc-section" id="step-template">
+        <span class="section-eyebrow">13 · STEP 9 · FREE TEMPLATE</span>
+        <h2>ধাপ ৯: রেডিমেড শপ টেমপ্লেট (<code>templates/shop-worker/</code>)</h2>
+        <p>
+          যদি আপনার নিজস্ব ব্যাকএন্ড সার্ভার না থাকে, তবে প্রজেক্টের ভেতরে থাকা <code>templates/shop-worker/</code> ফোল্ডারটি কপি করেই <strong>সম্পূর্ণ ফ্রিতে</strong> Cloudflare Workers-এ পেমেন্ট বাটন ও ওয়েবসাইট চালাতে পারবেন—একই বা ভিন্ন ভিন্ন Cloudflare অ্যাকাউন্টে একাধিক প্রজেক্টের জন্য!
+        </p>
+        <ol>
+          <li>একটি নতুন GitHub রিপো খুলে <code>templates/shop-worker/</code>-এর সব ফাইল সেখানে কপি করুন।</li>
+          <li><code>deploy.yml.example</code> ফাইলটিকে আপনার নতুন রিপোর <code>.github/workflows/deploy.yml</code> নামে সেভ করুন।</li>
+          <li>নতুন রিপোর <strong>Settings → Secrets and variables → Actions</strong>-এ বসান:
+            <ul>
+              <li><strong>Secrets:</strong> <code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ACCOUNT_ID</code>, <code>BNPAY_API_KEY</code>, <code>BNPAY_WEBHOOK_SECRET</code></li>
+              <li><strong>Variables (ঐচ্ছিক):</strong> <code>WORKER_NAME</code> (প্রতি প্রজেক্টে আলাদা নাম), <code>BNPAY_URL</code>, <code>SITE_URL</code></li>
+            </ul>
+          </li>
+          <li><strong>Actions → Deploy BNPay Shop Worker</strong> চালান।</li>
+          <li>ডিপ্লয় হওয়া Worker URL-টি BNPay অ্যাডমিন প্যানেলে ওই প্রজেক্টের Webhook URL হিসেবে দিন: <code>https://YOUR-SHOP-WORKER/webhook</code>।</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header"><span>যেকোনো HTML পেজে ১ লাইনের পেমেন্ট বাটন</span><button type="button" class="copy-btn">কপি</button></div>
+          <pre>&lt;script src="https://my-ebook-shop.your-name.workers.dev/bnpay.js" defer&gt;&lt;/script&gt;
+&lt;button data-bnpay-amount="199.00" data-bnpay-ref="ORDER-101"&gt;এখনই কিনুন&lt;/button&gt;</pre>
+        </div>
+      </section>
+
+      <!-- 14 Security -->
+      <section class="doc-section" id="security">
+        <span class="section-eyebrow">14 · SECURITY</span>
+        <h2>নিরাপত্তা ও ভুয়া SMS / TrxID প্রতিরোধ</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>🚫 ভুয়া TrxID কাজ করবে না</h4>
+            <p>কাস্টমার শুধু ফর্মে ভুয়া TrxID লিখলেই অর্ডার PAID হয় না। আপনার SIM ফোনের আসল <code>bKash</code> / <code>NAGAD</code> অফিসিয়াল SMS থেকে আসা TrxID ও হুবহু টাকার অঙ্ক মিললেই কেবল <code>paid</code> হয়।</p>
+          </div>
+          <div class="mini-card">
+            <h4>🧱 ডাবল-ক্রেডিট প্রতিরোধ</h4>
+            <p>ডাটাবেসে <code>UNIQUE(method, trx_id)</code> ও Atomic batch update আছে—তাই একই TrxID দিয়ে কখনোই দুটি অর্ডার পরিশোধ করা যাবে না।</p>
+          </div>
+          <div class="mini-card">
+            <h4>🔑 HMAC-SHA256 স্বাক্ষর</h4>
+            <p>Android SMS Forwarder ও Webhook উভয়ই HMAC-SHA256 + timestamp দিয়ে স্বাক্ষরিত, তাই কেউ মাঝপথে ফেক রিকোয়েস্ট পাঠাতে পারবে না।</p>
+          </div>
+          <div class="mini-card">
+            <h4>📵 PIN / OTP কখনোই লাগে না</h4>
+            <p>BNPay অ্যাপ কেবল অফিসিয়াল ইনকামিং SMS পড়ে; কোনো সেন্ড-মানি অটোমেশন বা অ্যাকাউন্ট লগইন করে না, তাই আপনার টাকা সম্পূর্ণ সুরক্ষিত।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 FAQ -->
+      <section class="doc-section" id="faq">
+        <span class="section-eyebrow">15 · TROUBLESHOOTING</span>
+        <h2>সাধারণ সমস্যা ও সমাধান (FAQ)</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-q"><span>কেউ ভুয়া bKash ফরমেটে নিজের নম্বর থেকে SMS পাঠিয়ে দিলে কী হবে?</span><span class="faq-icon">+</span></button>
+            <div class="faq-a">অ্যাপ ও সার্ভার শুধু অফিসিয়াল <code>bKash</code> বা <code>NAGAD</code>/<code>16167</code> সেন্ডার আইডি মিলিয়ে SMS গ্রহণ করে—সাধারণ ১১ ডিজিটের মোবাইল নম্বর থেকে পাঠানো ভুয়া SMS সরাসরি বাদ পড়ে যাবে।</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q"><span>প্রজেক্টে bKash বা Nagad চালু/বন্ধ করলে কি ওয়েবসাইটের API Key বদলাতে হবে?</span><span class="faq-icon">+</span></button>
+            <div class="faq-a">না। bKash/Nagad চালু-বন্ধ কিংবা পুরো প্রজেক্ট চালু-বন্ধ করলে API Key বদলায় না। কেবল নাম, ব্র্যান্ড নাম, লোগো URL, Webhook URL, ডোমেইন বা Redirect URL পরিবর্তন করলে নিরাপত্তার জন্য নতুন API Key তৈরি হয়।</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q"><span>API Key বা Webhook Secret হারিয়ে গেলে কোথায় পাব?</span><span class="faq-icon">+</span></button>
+            <div class="faq-a">আমাদের Android অ্যাপের <strong>অ্যাডমিন → প্রজেক্ট</strong> ট্যাবে প্রতিটি প্রজেক্টের কার্ডে ও <strong>ম্যানেজ</strong> ডায়ালগে এনক্রিপ্টেড অফলাইন কপি থাকে—যেকোনো সময় কপি করতে পারবেন। আর ব্রাউজারে কাজ করলে নতুন Key তৈরি (Rotate) করে নতুনটা বসিয়ে নিন।</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q"><span>ফোন স্ক্রিন লক থাকলে SMS পাঠানো বন্ধ হয়ে যায় কেন?</span><span class="faq-icon">+</span></button>
+            <div class="faq-a">ফোনের Settings → Apps → BNPay → Battery-তে গিয়ে <strong>Unrestricted</strong> করে দিন এবং Auto-Start চালু করুন। অ্যাপের <strong>সেটআপ</strong> ট্যাবে গিয়ে সব পারমিশন সবুজ আছে কি না নিশ্চিত করুন।</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q"><span>এই <code>SETUPNow</code> পেজটি কীভাবে GitHub Pages-এ চালু করব?</span><span class="faq-icon">+</span></button>
+            <div class="faq-a"><code>SETUPNow</code> ফোল্ডারের ফাইলগুলো GitHub রিপোতে পুশ করুন → রিপোর <strong>Settings → Pages</strong>-এ যান → Source হিসেবে <strong>Deploy from a branch</strong> সিলেক্ট করে ব্রাঞ্চ (যেমন <code>main</code> বা <code>gh-pages</code>) বেছে নিয়ে <strong>Save</strong> করুন। (অথবা শুধু <code>SETUPNow/</code> ফোল্ডারটি একটি পাবলিক রিপোর রুটে রেখে GitHub Pages চালু করলেই মুহূর্তে লাইভ হয়ে যাবে।)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Download Banner -->
+      <section class="download-banner">
+        <div>
+          <h3>সবকিছু বুঝেছেন? এখনই পুরো প্রজেক্ট ডাউনলোড করুন!</h3>
+          <p><code>BNPay-main.1.zip</code>-এ Worker, Web, Android App, রেডিমেড শপ টেমপ্লেট, GitHub Actions অটো-ডিপ্লয় ও বাংলা ডকুমেন্ট—সব একসাথে আছে।</p>
+        </div>
+        <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener" class="btn btn-primary">
+          ⬇ BNPay-main.1.zip ডাউনলোড
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    BNPay SETUPNow · সম্পূর্ণ সেলফ-হোস্টেড bKash ও Nagad SMS পেমেন্ট গেটওয়ে গাইড · GitHub Pages রেডি
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
