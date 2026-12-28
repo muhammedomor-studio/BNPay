@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BNPay সেটআপ গাইড ও ডাউনলোড পোর্টাল (SETUPNow)</title>
   <meta name="description" content="নিজের Cloudflare অ্যাকাউন্টে সম্পূর্ণ ফ্রিতে bKash ও Nagad SMS পেমেন্ট গেটওয়ে (BNPay) সেটআপ, ডিপ্লয়, Android অ্যাপ ও ওয়েবসাইট ইন্টিগ্রেশনের পূর্ণাঙ্গ বাংলা গাইড।" />
+  <meta name="theme-color" content="#050a12" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,24 +20,31 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#top" class="brand">
-        <span class="brand-logo">BN</span>
-        <span>BNPay</span>
-        <span class="brand-tag">SETUPNow</span>
+        <img src="logo.png" alt="BNPay Logo" class="brand-logo-img" />
+        <span class="brand-text">
+          <span>BNPay</span>
+          <span class="brand-tag">SETUPNow</span>
+        </span>
       </a>
       <div class="topbar-actions">
         <a href="#checklist" class="btn btn-secondary btn-sm hide-mobile">চেকলিস্ট</a>
         <a href="https://github.com/muhammedomor-studio/BNPay/releases/download/V1/BNPay-main.1.zip" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-          ⬇ ZIP ডাউনলোড
+          ⬇ ZIP
         </a>
-        <button type="button" class="menu-btn" id="menuToggle" aria-label="মেনু খুলুন">☰ সূচিপত্র</button>
+        <button type="button" class="menu-btn" id="menuToggle" aria-label="সূচিপত্র খুলুন" aria-expanded="false">☰ মেনু</button>
       </div>
     </div>
   </header>
 
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
   <div class="shell" id="top">
     <!-- Sidebar TOC -->
     <aside class="sidebar" id="sidebarNav" aria-label="সূচিপত্র">
-      <p class="sidebar-title">সূচিপত্র</p>
+      <div class="sidebar-head">
+        <p class="sidebar-title">সূচিপত্র</p>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="মেনু বন্ধ করুন">✕</button>
+      </div>
       <ul class="toc">
         <li><a href="#overview"><span class="toc-num">01</span> BNPay কী ও কীভাবে কাজ করে</a></li>
         <li><a href="#structure"><span class="toc-num">02</span> প্রজেক্টের ফোল্ডার পরিচিতি</a></li>
@@ -64,11 +74,18 @@
     <main class="content">
       <!-- Hero -->
       <section class="hero">
+        <div class="hero-brand-row">
+          <img src="logo.png" alt="BNPay" class="hero-logo" />
+          <div class="hero-brand-meta">
+            <div class="hero-brand-name">BNPay Payment Gateway</div>
+            <div class="hero-brand-sub">Self-Hosted · Cloudflare + Android</div>
+          </div>
+        </div>
         <div class="hero-badges">
-          <span class="pill pill-emerald">সম্পূর্ণ ফ্রি Cloudflare হোস্টিং</span>
+          <span class="pill pill-emerald">ফ্রি Cloudflare হোস্টিং</span>
           <span class="pill pill-bkash">bKash SMS ভেরিফাই</span>
           <span class="pill pill-nagad">Nagad SMS ভেরিফাই</span>
-          <span class="pill">Admin-only 2FA</span>
+          <span class="pill pill-cyan">Admin-only 2FA</span>
           <span class="pill">Android 24/7 App</span>
         </div>
         <h1>শূন্য থেকে নিজের BNPay পেমেন্ট গেটওয়ে চালু করুন — সম্পূর্ণ বাংলা গাইড</h1>
@@ -122,28 +139,38 @@
         <div class="flow" aria-label="পেমেন্ট প্রবাহ ডায়াগ্রাম">
           <div class="flow-node">
             <div class="flow-icon">🛒</div>
-            <div class="flow-title">১. কাস্টমার অর্ডার</div>
-            <div class="flow-sub">ওয়েবসাইটে "কিনুন" বাটনে ক্লিক করে</div>
+            <div>
+              <div class="flow-title">১. কাস্টমার অর্ডার</div>
+              <div class="flow-sub">ওয়েবসাইটে "কিনুন" বাটনে ক্লিক করে</div>
+            </div>
           </div>
           <div class="flow-node">
             <div class="flow-icon">☁️</div>
-            <div class="flow-title">২. BNPay সার্ভার</div>
-            <div class="flow-sub">Cloudflare Worker নিরাপদ পেমেন্ট লিংক দেয়</div>
+            <div>
+              <div class="flow-title">২. BNPay সার্ভার</div>
+              <div class="flow-sub">Cloudflare Worker নিরাপদ পেমেন্ট লিংক দেয়</div>
+            </div>
           </div>
           <div class="flow-node">
             <div class="flow-icon">💸</div>
-            <div class="flow-title">৩. Send Money</div>
-            <div class="flow-sub">কাস্টমার bKash/Nagad-এ টাকা পাঠিয়ে TrxID দেয়</div>
+            <div>
+              <div class="flow-title">৩. Send Money</div>
+              <div class="flow-sub">কাস্টমার bKash/Nagad-এ টাকা পাঠিয়ে TrxID দেয়</div>
+            </div>
           </div>
           <div class="flow-node">
             <div class="flow-icon">📱</div>
-            <div class="flow-title">৪. Android অ্যাপ</div>
-            <div class="flow-sub">আসল SMS পড়ে HMAC সাইনসহ সার্ভারে পাঠায়</div>
+            <div>
+              <div class="flow-title">৪. Android অ্যাপ</div>
+              <div class="flow-sub">আসল SMS পড়ে HMAC সাইনসহ সার্ভারে পাঠায়</div>
+            </div>
           </div>
           <div class="flow-node">
             <div class="flow-icon">✅</div>
-            <div class="flow-title">৫. অটো-ভেরিফাই</div>
-            <div class="flow-sub">TrxID+টাকা মিললেই Webhook পাঠিয়ে PAID করে</div>
+            <div>
+              <div class="flow-title">৫. অটো-ভেরিফাই</div>
+              <div class="flow-sub">TrxID+টাকা মিললেই Webhook পাঠিয়ে PAID করে</div>
+            </div>
           </div>
         </div>
 
@@ -171,34 +198,34 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>worker/</code></td>
-                <td>মূল ব্যাকএন্ড API সার্ভার, D1 ডাটাবেস মাইগ্রেশন (<code>0001_init.sql</code>, <code>0002_features.sql</code>), পেমেন্ট ম্যাচিং, Admin API, Webhook ও ক্রন জব।</td>
-                <td>Cloudflare Workers, Hono, TypeScript, D1</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>worker/</code></td>
+                <td data-label="কাজ কী?">মূল ব্যাকএন্ড API সার্ভার, D1 ডাটাবেস মাইগ্রেশন (<code>0001_init.sql</code>, <code>0002_features.sql</code>), পেমেন্ট ম্যাচিং, Admin API, Webhook ও ক্রন জব।</td>
+                <td data-label="প্রযুক্তি">Cloudflare Workers, Hono, TypeScript, D1</td>
               </tr>
               <tr>
-                <td><code>web/</code></td>
-                <td>কাস্টমারের জন্য সুন্দর পেমেন্ট পেজ (<code>/pay/:id</code>) এবং ব্রাউজারভিত্তিক অ্যাডমিন প্যানেল (<code>/admin</code>)।</td>
-                <td>React, Vite, Tailwind CSS</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>web/</code></td>
+                <td data-label="কাজ কী?">কাস্টমারের জন্য সুন্দর পেমেন্ট পেজ (<code>/pay/:id</code>) এবং ব্রাউজারভিত্তিক অ্যাডমিন প্যানেল (<code>/admin</code>)।</td>
+                <td data-label="প্রযুক্তি">React, Vite, Tailwind CSS</td>
               </tr>
               <tr>
-                <td><code>app/</code></td>
-                <td>একই Android অ্যাপে (<code>com.bnpay.gateway</code>) ২৪/৭ SMS ফরোয়ার্ডার + বিল্ট-ইন অ্যাডমিন প্যানেল + অফলাইন এনক্রিপ্টেড কী ভল্ট।</td>
-                <td>Kotlin, Jetpack Compose, Room, Keystore</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>app/</code></td>
+                <td data-label="কাজ কী?">একই Android অ্যাপে (<code>com.bnpay.gateway</code>) ২৪/৭ SMS ফরোয়ার্ডার + বিল্ট-ইন অ্যাডমিন প্যানেল + অফলাইন এনক্রিপ্টেড কী ভল্ট।</td>
+                <td data-label="প্রযুক্তি">Kotlin, Jetpack Compose, Room, Keystore</td>
               </tr>
               <tr>
-                <td><code>templates/shop-worker/</code></td>
-                <td>যেকোনো ওয়েবসাইট বা ডিজিটাল শপে ফ্রিতে পেমেন্ট বাটন ও Webhook রিসিভার চালানোর রেডিমেড Cloudflare Worker টেমপ্লেট।</td>
-                <td>Cloudflare Workers, JS, HTML</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>templates/shop-worker/</code></td>
+                <td data-label="কাজ কী?">যেকোনো ওয়েবসাইট বা ডিজিটাল শপে ফ্রিতে পেমেন্ট বাটন ও Webhook রিসিভার চালানোর রেডিমেড Cloudflare Worker টেমপ্লেট।</td>
+                <td data-label="প্রযুক্তি">Cloudflare Workers, JS, HTML</td>
               </tr>
               <tr>
-                <td><code>.github/workflows/</code></td>
-                <td>অটোমেটিক Cloudflare ডিপ্লয় (<code>deploy-cloudflare.yml</code>), সাইনড APK বিল্ড (<code>build-apk.yml</code>) ও API টেস্ট (<code>test-api.yml</code>)।</td>
-                <td>GitHub Actions</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>.github/workflows/</code></td>
+                <td data-label="কাজ কী?">অটোমেটিক Cloudflare ডিপ্লয় (<code>deploy-cloudflare.yml</code>), সাইনড APK বিল্ড (<code>build-apk.yml</code>), API টেস্ট ও GitHub Pages ডিপ্লয়।</td>
+                <td data-label="প্রযুক্তি">GitHub Actions</td>
               </tr>
               <tr>
-                <td><code>docs/</code></td>
-                <td>অতিরিক্ত বাংলা সেটআপ ও API রেফারেন্স ডকুমেন্ট (<code>SETUP_BN.md</code>, <code>API.md</code>)।</td>
-                <td>Markdown</td>
+                <td data-label="ফোল্ডার / ফাইল"><code>docs/</code></td>
+                <td data-label="কাজ কী?">অতিরিক্ত বাংলা সেটআপ ও API রেফারেন্স ডকুমেন্ট (<code>SETUP_BN.md</code>, <code>API.md</code>)।</td>
+                <td data-label="প্রযুক্তি">Markdown</td>
               </tr>
             </tbody>
           </table>
@@ -325,20 +352,20 @@ git push -u origin main</pre>
             </thead>
             <tbody>
               <tr>
-                <td><code>CLOUDFLARE_API_TOKEN</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_API_TOKEN">কপি</button></td>
-                <td>ধাপ ২-এ তৈরি করা Cloudflare API Token।</td>
+                <td data-label="Secret-এর নাম"><code>CLOUDFLARE_API_TOKEN</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_API_TOKEN">কপি</button></td>
+                <td data-label="ভিতরে কী বসাবেন">ধাপ ২-এ তৈরি করা Cloudflare API Token।</td>
               </tr>
               <tr>
-                <td><code>CLOUDFLARE_ACCOUNT_ID</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_ACCOUNT_ID">কপি</button></td>
-                <td>ধাপ ২-এ কপি করা Cloudflare Account ID।</td>
+                <td data-label="Secret-এর নাম"><code>CLOUDFLARE_ACCOUNT_ID</code> <button type="button" class="copy-inline" data-copy="CLOUDFLARE_ACCOUNT_ID">কপি</button></td>
+                <td data-label="ভিতরে কী বসাবেন">ধাপ ২-এ কপি করা Cloudflare Account ID।</td>
               </tr>
               <tr>
-                <td><code>ADMIN_PASSWORD</code> <button type="button" class="copy-inline" data-copy="ADMIN_PASSWORD">কপি</button></td>
-                <td>অ্যাডমিন প্যানেলে লগইন করার জন্য নিজের একটি শক্তিশালী পাসওয়ার্ড।</td>
+                <td data-label="Secret-এর নাম"><code>ADMIN_PASSWORD</code> <button type="button" class="copy-inline" data-copy="ADMIN_PASSWORD">কপি</button></td>
+                <td data-label="ভিতরে কী বসাবেন">অ্যাডমিন প্যানেলে লগইন করার জন্য নিজের একটি শক্তিশালী পাসওয়ার্ড।</td>
               </tr>
               <tr>
-                <td><code>SESSION_SECRET</code> <button type="button" class="copy-inline" data-copy="SESSION_SECRET">কপি</button></td>
-                <td>কমপক্ষে ৩২ অক্ষরের একটি এলোমেলো (random) গোপন স্ট্রিং।</td>
+                <td data-label="Secret-এর নাম"><code>SESSION_SECRET</code> <button type="button" class="copy-inline" data-copy="SESSION_SECRET">কপি</button></td>
+                <td data-label="ভিতরে কী বসাবেন">কমপক্ষে ৩২ অক্ষরের একটি এলোমেলো (random) গোপন স্ট্রিং।</td>
               </tr>
             </tbody>
           </table>
@@ -694,7 +721,7 @@ echo 'ok';</pre>
           </div>
           <div class="faq-item">
             <button type="button" class="faq-q"><span>এই <code>SETUPNow</code> পেজটি কীভাবে GitHub Pages-এ চালু করব?</span><span class="faq-icon">+</span></button>
-            <div class="faq-a"><code>SETUPNow</code> ফোল্ডারের ফাইলগুলো GitHub রিপোতে পুশ করুন → রিপোর <strong>Settings → Pages</strong>-এ যান → Source হিসেবে <strong>Deploy from a branch</strong> সিলেক্ট করে ব্রাঞ্চ (যেমন <code>main</code> বা <code>gh-pages</code>) বেছে নিয়ে <strong>Save</strong> করুন। (অথবা শুধু <code>SETUPNow/</code> ফোল্ডারটি একটি পাবলিক রিপোর রুটে রেখে GitHub Pages চালু করলেই মুহূর্তে লাইভ হয়ে যাবে।)</div>
+            <div class="faq-a">রিপোর <strong>Settings → Pages → Build and deployment → Source</strong> থেকে <strong>GitHub Actions</strong> সিলেক্ট করুন। (কারণ GitHub-এ Deploy from a branch শুধু <code>/(root)</code> বা <code>/docs</code> দেখায়।) এরপর <strong>Actions → Deploy SETUPNow to GitHub Pages</strong> চালু করলেই সরাসরি মূল লিংকে <code>SETUPNow/index.html</code> লাইভ হয়ে যাবে!</div>
           </div>
         </div>
       </section>
@@ -713,9 +740,14 @@ echo 'ok';</pre>
   </div>
 
   <footer>
-    BNPay SETUPNow · সম্পূর্ণ সেলফ-হোস্টেড bKash ও Nagad SMS পেমেন্ট গেটওয়ে গাইড · GitHub Pages রেডি
+    <div class="footer-brand">
+      <img src="logo.png" alt="BNPay" class="footer-logo" />
+      <span>BNPay SETUPNow</span>
+    </div>
+    <div>সম্পূর্ণ সেলফ-হোস্টেড bKash ও Nagad SMS পেমেন্ট গেটওয়ে গাইড · GitHub Pages রেডি</div>
   </footer>
 
+  <button type="button" class="back-top" id="backToTop" aria-label="উপরে যান">↑</button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>

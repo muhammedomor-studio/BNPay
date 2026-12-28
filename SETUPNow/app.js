@@ -11,7 +11,6 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
-  // Copy helper
   async function copyText(text, successMsg) {
     try {
       await navigator.clipboard.writeText(text);
@@ -34,7 +33,11 @@
     btn.addEventListener('click', () => {
       const block = btn.closest('.code-block');
       const code = block ? block.querySelector('pre')?.innerText || '' : '';
-      if (code) copyText(code, 'কোড কপি করা হয়েছে ✓');
+      if (!code) return;
+      copyText(code, 'কোড কপি করা হয়েছে ✓');
+      const original = btn.textContent;
+      btn.textContent = 'কপি ✓';
+      setTimeout(() => { btn.textContent = original; }, 1400);
     });
   });
 
@@ -46,20 +49,35 @@
     });
   });
 
-  // Mobile sidebar toggle
+  // Mobile slide-out drawer with backdrop & Escape key
   const menuBtn = document.getElementById('menuToggle');
+  const closeBtn = document.getElementById('drawerClose');
   const sidebar = document.getElementById('sidebarNav');
-  if (menuBtn && sidebar) {
-    menuBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-    });
-    sidebar.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => sidebar.classList.remove('open'));
-    });
+  const backdrop = document.getElementById('navBackdrop');
+
+  function setDrawerOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    if (backdrop) backdrop.classList.toggle('open', open);
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
   }
 
-  // Reading progress + TOC ScrollSpy
+  if (menuBtn) menuBtn.addEventListener('click', () => setDrawerOpen(!sidebar?.classList.contains('open')));
+  if (closeBtn) closeBtn.addEventListener('click', () => setDrawerOpen(false));
+  if (backdrop) backdrop.addEventListener('click', () => setDrawerOpen(false));
+  if (sidebar) {
+    sidebar.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => setDrawerOpen(false));
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setDrawerOpen(false);
+  });
+
+  // Reading progress + TOC ScrollSpy + Back to Top
   const progressBar = document.getElementById('progressBar');
+  const backTopBtn = document.getElementById('backToTop');
   const tocLinks = Array.from(document.querySelectorAll('.toc a'));
   const sections = tocLinks
     .map((a) => document.querySelector(a.getAttribute('href')))
@@ -69,6 +87,7 @@
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
     if (progressBar) progressBar.style.width = `${pct}%`;
+    if (backTopBtn) backTopBtn.classList.toggle('show', window.scrollY > 420);
 
     const offset = window.scrollY + 130;
     let activeId = sections[0]?.id || '';
@@ -81,6 +100,12 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  if (backTopBtn) {
+    backTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   // Interactive code tabs
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -148,6 +173,7 @@
       updateChecklistUi();
     });
   });
+
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       saved = {};
