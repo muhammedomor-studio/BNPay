@@ -1,0 +1,1 @@
+document.querySelectorAll('.code button').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='কপি হয়েছে'});
